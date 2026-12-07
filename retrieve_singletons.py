@@ -1,8 +1,8 @@
+import fsspec
+from huggingface_hub import HfApi, hf_hub_url
 import pandas as pd
 import pyarrow.parquet as pq
-import fsspec
-
-from huggingface_hub import HfApi, hf_hub_url
+import subprocess
 
 repo = "ConvergeBio/uniclust30"
 
@@ -34,6 +34,15 @@ singletons["uniprot_id"] = singletons["member_ids"].str[0]
 singletons = singletons[["cluster_id", "uniprot_id"]]
 
 # Load SIFTS UniProt-to-PDB mapping
+url = "https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_uniprot.tsv.gz"
+local_path = "pdb_chain_uniprot.tsv.gz"
+subprocess.run(["wget", "-q", "-O", local_path, url], check=True)
+sifts = pd.read_csv(
+    local_path,
+    sep="\t",
+    comment="#",
+    usecols=["SP_PRIMARY", "PDB", "CHAIN"],
+).dropna(subset=["SP_PRIMARY", "PDB"])
 sifts = pd.read_csv(
     "/Users/Eytan/Desktop/pdb_chain_uniprot.tsv.gz",
     sep="\t",
